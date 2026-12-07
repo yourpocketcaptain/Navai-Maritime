@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Code2, Mail,
+  ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Mail,
   Workflow, PanelsTopLeft,
 } from "lucide-react";
 import styles from "./portfolio.module.css";
+import { PortfolioHeader, PortfolioPreview } from "./PortfolioInteractions";
 
 const title = "NavAI Tech | Software a medida de Arnau Frigola";
 const description = "Diseño y desarrollo aplicaciones web, herramientas internas y automatizaciones. Descubre mis proyectos o cuéntame qué necesita tu negocio.";
@@ -95,35 +96,37 @@ export default function Home() {
   return (
     <div className={styles.site} id="inicio" lang="es">
       <a className={styles.skip} href="#contenido">Saltar al contenido</a>
-      <header className={styles.header}>
-        <div className={styles.shell}>
-          <a className={styles.brand} href="#inicio"><span><Code2 size={21} aria-hidden="true" /></span>NavAI Tech</a>
-          <nav aria-label="Navegación principal">
-            <a href="#proyectos">Proyectos</a>
-            <a href="#servicios">Servicios</a>
-            <a className={styles.navContact} href="#contacto">Contacto <ArrowUpRight size={15} aria-hidden="true" /></a>
-          </nav>
-        </div>
-      </header>
+      <PortfolioHeader />
 
       <main id="contenido">
         <section className={styles.hero} aria-labelledby="titular">
-          <div className={styles.shell}>
-            <p className={styles.eyebrow}>Arnau Frigola · Desarrollo de software</p>
-            <h1 id="titular">Software a medida <em>para tu negocio.</em></h1>
+          <div className={styles.heroText}>
+            <p className={styles.eyebrow}><span aria-hidden="true" />Arnau Frigola · Desarrollo de software</p>
+            <h1 id="titular">Software a medida<br /><em>para tu negocio.</em></h1>
             <p className={styles.intro}>Creo aplicaciones y herramientas de gestión para simplificar el trabajo de tu equipo o convertir tu idea en un producto.</p>
             <div className={styles.actions}>
               <a className={styles.primary} href="#contacto">Cuéntame tu proyecto <ArrowRight size={19} aria-hidden="true" /></a>
               <a className={styles.secondary} href="#proyectos">Ver mis proyectos <ArrowDown size={18} aria-hidden="true" /></a>
             </div>
           </div>
+          <div className={styles.orbit} aria-hidden="true" />
+          <div className={styles.orbitTwo} aria-hidden="true" />
+          <PortfolioPreview projects={projects.map((project) => ({
+            ...project,
+            visual: <ProjectVisual kind={project.key} />,
+          }))} />
         </section>
+        <div className={styles.strip}>
+          <ul className={styles.shell}>
+            {services.map(({ icon: Icon, title }) => <li key={title}><Icon size={19} aria-hidden="true" />{title}</li>)}
+          </ul>
+        </div>
 
         <section className={`${styles.shell} ${styles.section}`} id="proyectos" aria-labelledby="proyectos-titulo">
           <h2 id="proyectos-titulo">Mis proyectos</h2>
           <div className={styles.projects}>
             {projects.map((project) => (
-              <article className={styles.card} key={project.key}>
+              <article className={styles.card} id={"proyecto-" + project.key} key={project.key}>
                 <ProjectVisual kind={project.key} />
                 <div className={styles.cardCopy}>
                   <p className={styles.eyebrow}>{project.category}</p>
