@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Mail,
+  ArrowUpRight, CalendarDays, Mail,
   Workflow, PanelsTopLeft,
 } from "lucide-react";
 import styles from "./portfolio.module.css";
-import { PortfolioHeader, PortfolioPreview } from "./PortfolioInteractions";
+import { PortfolioHeader, PortfolioIntro } from "./PortfolioInteractions";
 
 const title = "NavAI Tech | Software a medida de Arnau Frigola";
 const description = "Diseño y desarrollo aplicaciones web, herramientas internas y automatizaciones. Descubre mis proyectos o cuéntame qué necesita tu negocio.";
@@ -62,22 +62,27 @@ const services = [
 ];
 
 function ProjectVisual({ kind }: { kind: string }) {
-  if (kind === "navai") {
-    return (
-      <div className={`${styles.visual} ${styles.maritime}`}>
-        <Image src="/weather_routing_preview.png" fill sizes="(max-width: 700px) 100vw, 380px" alt="Vista de planificación meteorológica de NavAI" />
-      </div>
-    );
-  }
+  const isCalendar = kind === "schedule";
 
   return (
-    <div className={`${styles.visual} ${kind === "schedule" ? styles.calendar : styles.sales}`} aria-hidden="true">
+    <div className={styles.visual} data-project={kind} aria-hidden="true">
       <div className={styles.sample}>
-        <div className={styles.sampleHeading}><i /><i /><i /><span>{kind === "schedule" ? "Calendario de clases" : "Seguimiento comercial"}</span></div>
-        {kind === "schedule" ? (
+        <div className={styles.sampleHeading}>
+          <i /><i /><i />
+          <span>{kind === "navai" ? "Planificación meteorológica" : isCalendar ? "Agenda de clases" : "Seguimiento comercial"}</span>
+        </div>
+        {kind === "navai" ? (
+          <div className={styles.map}>
+            <Image src="/weather_routing_preview.png" fill sizes="(max-width: 760px) 90vw, 650px" alt="" />
+          </div>
+        ) : isCalendar ? (
           <div className={styles.calendarGrid}>
             {["Lun", "Mar", "Mié", "Jue", "Vie"].map((day, index) => (
-              <div key={day}><span>{day}</span><b style={{ marginTop: [8, 24, 13, 30, 8][index] }}>{["Surf", "Wing", "Vela", "Kite", "Surf"][index]}</b>{index % 2 === 0 && <b>Clase</b>}</div>
+              <div key={day}>
+                <span>{day}</span>
+                <b style={{ marginTop: [8, 24, 13, 30, 8][index] }}>{["Surf", "Wing", "Vela", "Kite", "Surf"][index]}</b>
+                {index % 2 === 0 && <b>Clase</b>}
+              </div>
             ))}
           </div>
         ) : (
@@ -99,28 +104,7 @@ export default function Home() {
       <PortfolioHeader />
 
       <main id="contenido">
-        <section className={styles.hero} aria-labelledby="titular">
-          <div className={styles.heroText}>
-            <p className={styles.eyebrow}><span aria-hidden="true" />Arnau Frigola · Desarrollo de software</p>
-            <h1 id="titular">Software a medida<br /><em>para tu negocio.</em></h1>
-            <p className={styles.intro}>Creo aplicaciones y herramientas de gestión para simplificar el trabajo de tu equipo o convertir tu idea en un producto.</p>
-            <div className={styles.actions}>
-              <a className={styles.primary} href="#contacto">Cuéntame tu proyecto <ArrowRight size={19} aria-hidden="true" /></a>
-              <a className={styles.secondary} href="#proyectos">Ver mis proyectos <ArrowDown size={18} aria-hidden="true" /></a>
-            </div>
-          </div>
-          <div className={styles.orbit} aria-hidden="true" />
-          <div className={styles.orbitTwo} aria-hidden="true" />
-          <PortfolioPreview projects={projects.map((project) => ({
-            ...project,
-            visual: <ProjectVisual kind={project.key} />,
-          }))} />
-        </section>
-        <div className={styles.strip}>
-          <ul className={styles.shell}>
-            {services.map(({ icon: Icon, title }) => <li key={title}><Icon size={19} aria-hidden="true" />{title}</li>)}
-          </ul>
-        </div>
+        <PortfolioIntro />
 
         <section className={`${styles.shell} ${styles.section}`} id="proyectos" aria-labelledby="proyectos-titulo">
           <h2 id="proyectos-titulo">Mis proyectos</h2>
