@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import styles from "./portfolio.module.css";
 import { PortfolioHeader, PortfolioIntro } from "./PortfolioInteractions";
+import { WorkProcess } from "./WorkProcess";
 
 const title = "NavAI Tech | Software a medida de Arnau Frigola";
 const description = "Diseño y desarrollo aplicaciones web, herramientas internas y automatizaciones. Descubre mis proyectos o cuéntame qué necesita tu negocio.";
@@ -105,6 +106,7 @@ export default function Home() {
 
       <main id="contenido">
         <PortfolioIntro />
+        <WorkProcess />
 
         <section className={`${styles.shell} ${styles.section}`} id="proyectos" aria-labelledby="proyectos-titulo">
           <h2 id="proyectos-titulo">Mis proyectos</h2>

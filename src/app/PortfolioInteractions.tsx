@@ -28,6 +28,7 @@ export function PortfolioHeader() {
           {menuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
         <nav id="portfolio-nav" aria-label="Navegación principal" onClick={() => setMenuOpen(false)}>
+          <a href="#proceso">Proceso</a>
           <a href="#proyectos">Proyectos</a>
           <a href="#servicios">Servicios</a>
           <a className={styles.navContact} href="#contacto">Contacto <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -58,10 +59,10 @@ const glyphs = [
 function FloatingGlyphs() {
   return (
     <div className={styles.glyphs} aria-hidden="true">
-      {glyphs.map(([label, x, y, size, angle, phase]) => (
+      {glyphs.map(([label, x, y, size, angle, phase], index) => (
         <span key={label} style={{
-          "--x": `${x}%`, "--y": `${y}%`, "--size": `${size}px`, "--angle": `${angle}deg`,
-          "--delay": `${-phase}s`, "--duration": `${14 + phase * .55}s`,
+          "--x": `${x}cqw`, "--y": `${y}cqh`, "--size": `${size}px`, "--angle": `${angle}deg`,
+          "--delay": `${phase * .16 + (index % 3) * .06}s`, "--duration": `${9.5 + phase * .35}s`,
           "--blur": `${size >= 16 ? 1.65 : .45}px`,
         } as CSSProperties}>{label}</span>
       ))}
@@ -118,13 +119,15 @@ function renderPortrait(scene: HTMLElement, progress: number) {
 export function PortfolioIntro() {
   const scene = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
+  const portrait = useRef<HTMLElement>(null);
   const actions = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = scene.current;
     const sticky = pin.current;
     const links = actions.current;
-    if (!section || !sticky || !links) return;
+    const figure = portrait.current;
+    if (!section || !sticky || !links || !figure) return;
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let progress = 0;
@@ -155,6 +158,19 @@ export function PortfolioIntro() {
       if (!motionPreference.matches) schedule();
     }
 
+    function placeGlyphOrigin() {
+      if (!sticky || !figure) return;
+      const frame = sticky.getBoundingClientRect();
+      const bounds = figure.getBoundingClientRect();
+      // The face is slightly left of center in the original portrait.
+      sticky.style.setProperty("--glyph-origin-x", `${bounds.left - frame.left + bounds.width * .447}px`);
+      sticky.style.setProperty("--glyph-origin-y", `${bounds.top - frame.top + bounds.height * .48}px`);
+    }
+
+    placeGlyphOrigin();
+    const layout = new ResizeObserver(placeGlyphOrigin);
+    layout.observe(sticky);
+    layout.observe(figure);
     setMotionPreference();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
@@ -164,6 +180,7 @@ export function PortfolioIntro() {
       window.removeEventListener("resize", schedule);
       motionPreference.removeEventListener("change", setMotionPreference);
       cancelAnimationFrame(frame);
+      layout.disconnect();
     };
   }, []);
 
@@ -183,7 +200,7 @@ export function PortfolioIntro() {
             </div>
             <p className={styles.sceneCaption} aria-hidden="true">Soy Arnau.<br /><em>Así trabajo.</em></p>
 
-            <figure className={styles.portrait}>
+            <figure className={styles.portrait} ref={portrait}>
               <figcaption className={styles.portraitNote} aria-hidden="true">Arnau Frigola <span>↴</span></figcaption>
               <Image className={styles.portraitOriginal} src={portraitPath} alt="Retrato de Arnau Frigola con gafas azules y un saludo"
                 width={portraitSize} height={portraitSize} sizes="(max-width: 760px) 90vw, 560px" preload />
