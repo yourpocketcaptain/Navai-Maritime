@@ -27,7 +27,6 @@
 .navContact { display: inline-flex; align-items: center; gap: 6px; border-bottom: 1px solid currentColor; padding-block: 4px; color: var(--blue); }
 .menu { display: none; }
 
-.hero { min-height: calc(132svh - 72px); isolation: isolate; }
 .heroSticky { position: sticky; top: 72px; min-height: min(720px, calc(100svh - 72px)); display: grid; align-items: center; }
 .heroGrid { display: grid; grid-template-columns: 1fr 1.06fr; align-items: center; gap: clamp(16px, 4vw, 60px); padding-block: clamp(32px, 5vw, 75px); }
 .heroText { position: relative; z-index: 1; }
@@ -115,11 +114,6 @@
 @media (max-width: 970px) {
   .shell, .headerInner { width: calc(100% - 56px); }
 }
-@media (max-width: 760px), (max-height: 670px) {
-  .hero { min-height: auto; }
-  .heroSticky { position: static; min-height: auto; }
-  .heroText, .portrait { transform: none !important; }
-}
 @media (max-width: 760px) {
   .shell, .headerInner { width: calc(100% - 36px); }
   .headerInner { min-height: 62px; }
@@ -136,23 +130,125 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :global(html:has(.site)) { scroll-behavior: auto; }
-  .hero { min-height: auto; }
-  .heroSticky { position: static; min-height: auto; }
-  .heroText, .portrait { transform: none !important; }
   .primary, .sample { transition: none; }
   .primary:hover { transform: none; }
   .card:hover .sample, .card:focus-within .sample { transform: none; }
 }
 
-@keyframes mobilePortrait {
-  to { transform: translateY(-9%) scale(1.05); }
+.hero { isolation: isolate; }
+.hero[data-animated="true"] { min-height: calc(340svh - 72px); }
+.hero[data-animated="true"] .heroSticky {
+  position: sticky;
+  top: 72px;
+  min-height: calc(100svh - 72px);
+  overflow: clip;
 }
-@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .portrait img {
-      animation: mobilePortrait linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
+.heroGrid { position: relative; }
+.hero[data-animated="true"] .heroText {
+  opacity: var(--title-opacity, 1);
+  transform: var(--title-transform, none);
+  filter: blur(var(--title-blur, 0));
+}
+.sceneCaption { display: none; }
+.hero[data-animated="true"] .sceneCaption {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 36%;
+  z-index: 1;
+  opacity: var(--caption-opacity, 0);
+  transform: var(--caption-transform, none);
+  pointer-events: none;
+  font-size: clamp(2.8rem, 6vw, 6rem);
+  font-weight: 760;
+  line-height: .96;
+  letter-spacing: -.055em;
+}
+.sceneCaption em { font-style: normal; color: var(--blue); }
+
+.portraitLayers { display: none; }
+.hero[data-animated="true"] .portrait {
+  isolation: isolate;
+  transform: translate(var(--stage-x, 0), var(--stage-y, 0));
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.hero[data-animated="true"] .portraitOriginal {
+  position: relative;
+  z-index: 2;
+  opacity: var(--original-opacity, 1);
+  border: 1px solid #dedde4;
+  border-radius: 22px 22px 22px 6px;
+  box-shadow: 14px 14px 0 #e1e4ff;
+}
+.hero[data-animated="true"] .portraitLayers {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.bareHead {
+  mask-image: radial-gradient(ellipse 42% 52% at 45% 51%, #000 68%, transparent 100%);
+  opacity: var(--head-opacity, 1);
+  transform: var(--head-transform, none);
+  filter: blur(var(--head-blur, 0));
+}
+.hat, .glasses, .greeting {
+  position: absolute;
+  inset: 0;
+  background: url("/portfolio/arnau-retrato.webp") center / 100% 100% no-repeat;
+  transform-origin: 50% 62%;
+}
+.hat {
+  clip-path: polygon(18% 37%, 18% 31%, 20% 27%, 22% 23%, 24% 19%, 27% 15%, 31% 11%, 36% 8%, 40% 6%, 45% 5%, 50% 6%, 56% 8%, 61% 12%, 65% 18%, 68% 24%, 71% 25%, 71% 33%, 69% 34%, 68% 38%, 66% 40%, 63% 39%, 61% 35%, 58% 32%, 53% 30%, 47% 30%, 42% 31%, 37% 33%, 32% 35%, 29% 38%, 25% 40%, 21% 40%);
+  opacity: var(--hat-opacity, 1);
+  transform: var(--hat-transform, none);
+}
+.glasses {
+  clip-path: polygon(26% 43.5%, 29% 42.8%, 33% 42.2%, 37% 42.2%, 41% 42.8%, 44% 43.9%, 46% 43.9%, 48% 42.8%, 52% 42.2%, 56% 42.2%, 60% 42.8%, 63.5% 43.5%, 63.5% 46.5%, 61.2% 46.6%, 59.8% 50.3%, 58% 52.3%, 55.8% 53.3%, 52% 53.7%, 49% 53%, 47.1% 51%, 45.8% 48%, 44.8% 46.5%, 43.7% 48%, 42.5% 51%, 40.2% 53%, 37% 53.8%, 33% 53.6%, 30.5% 52%, 28.7% 49.5%, 27.8% 46.8%, 26% 46.3%);
+  opacity: var(--glasses-opacity, 1);
+  transform: var(--glasses-transform, none);
+}
+.glasses i {
+  position: absolute;
+  top: 43.5%;
+  left: 30%;
+  width: 12%;
+  height: 9.1%;
+  border-radius: 48% 48% 54% 54%;
+  background: linear-gradient(160deg, #6992df, #dceaff 83%);
+  opacity: var(--lens-opacity, 0);
+}
+.glasses i + i { left: 47.5%; }
+.greeting {
+  clip-path: polygon(68% 45%, 70% 43%, 72% 42%, 89% 43.5%, 89% 40%, 94% 39.5%, 95.8% 42%, 96% 47.5%, 94% 51%, 91% 52%, 88% 52.4%, 70% 51%, 68% 50%);
+  opacity: var(--greeting-opacity, 1);
+  transform: var(--greeting-transform, none);
+}
+
+@media (max-width: 760px) {
+  .hero[data-animated="true"] { min-height: calc(340svh - 62px); }
+  .hero[data-animated="true"] .heroSticky {
+    top: 62px;
+    min-height: calc(100svh - 62px);
   }
+  .hero[data-animated="true"] .heroGrid {
+    align-content: center;
+    gap: 20px;
+    padding-block: 20px;
+  }
+  .hero[data-animated="true"] h1 {
+    font-size: clamp(2.6rem, 11vw, 4.1rem);
+    margin-block: 12px;
+  }
+  .hero[data-animated="true"] .actions { margin-top: 15px; gap: 6px 12px; }
+  .hero[data-animated="true"] .portrait { width: min(100% - 8px, 42svh); margin: 0 auto; align-self: center; transform: translateY(var(--stage-y, 0)); }
+  .hero[data-animated="true"] .portraitOriginal { box-shadow: 8px 8px 0 #e1e4ff; }
+  .hero[data-animated="true"] .sceneCaption { top: 12%; }
+}
+@media (max-width: 420px) and (max-height: 770px) {
+  .hero[data-animated="true"] .portrait { width: min(100% - 8px, 35svh); }
 }
