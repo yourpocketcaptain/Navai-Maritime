@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Menu, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./portfolio.module.css";
 
 export function PortfolioHeader() {
@@ -37,6 +37,38 @@ export function PortfolioHeader() {
   );
 }
 
+const glyphs = [
+  ["npm run build", 7, 45, 17, -7, 0],
+  [".tsx", 18, 49, 13, -7, 3],
+  ["⌘K", 26, 73, 13, -9, 6],
+  ["avg()", 32, 83, 13, 6, 2],
+  ["GROUP BY", 37, 94, 12, 4, 4],
+  ["200 OK", 82, 36, 12, -6, 8],
+  ["auto layout", 94, 45, 16, -3, 5],
+  ["+12%", 78, 51, 15, 5, 1],
+  ["SELECT *", 85, 67, 13, 6, 7],
+  ["{ }", 75, 92, 18, 3, 2],
+  ["git push", 66, 94, 13, -5, 5],
+  ["p95", 13, 86, 13, 6, 4],
+  ["< />", 8, 63, 16, -10, 7],
+  ["API", 91, 77, 12, 8, 2],
+  ["∆", 68, 61, 14, -4, 5],
+] as const;
+
+function FloatingGlyphs() {
+  return (
+    <div className={styles.glyphs} aria-hidden="true">
+      {glyphs.map(([label, x, y, size, angle, phase]) => (
+        <span key={label} style={{
+          "--x": `${x}%`, "--y": `${y}%`, "--size": `${size}px`, "--angle": `${angle}deg`,
+          "--delay": `${-phase}s`, "--duration": `${14 + phase * .55}s`,
+          "--blur": `${size >= 16 ? 1.65 : .45}px`,
+        } as CSSProperties}>{label}</span>
+      ))}
+    </div>
+  );
+}
+
 const portraitPath = "/portfolio/arnau-retrato.webp";
 const portraitSize = 1254;
 
@@ -54,7 +86,7 @@ function renderPortrait(scene: HTMLElement, progress: number) {
   const head = easeInOut(segment(progress, .5, .8));
   const greeting = segment(progress, .005, .06);
   const title = segment(progress, .02, .16);
-  const stage = easeInOut(title);
+  const glyphFade = 1 - segment(progress, 0, .05);
   const caption = segment(progress, .4, .48) * (1 - segment(progress, .54, .6));
 
   const values = {
@@ -70,8 +102,8 @@ function renderPortrait(scene: HTMLElement, progress: number) {
     "--greeting-opacity": 1 - greeting,
     "--title-transform": `translateY(${-40 * title}px)`,
     "--title-opacity": 1 - title,
-    "--stage-x": `${-51 * stage}%`,
-    "--stage-y": `${13 * stage}%`,
+    "--glyph-opacity": glyphFade ** 2 * (3 - 2 * glyphFade),
+    "--glyph-travel": `${-18 * progress}svh`,
     "--title-blur": `${8 * title}px`,
     "--caption-opacity": caption,
     "--caption-transform": `translateY(${30 * (1 - segment(progress, .42, .52))}px)`,
@@ -139,11 +171,11 @@ export function PortfolioIntro() {
     <>
       <section ref={scene} className={styles.hero} aria-labelledby="titular">
         <div className={styles.heroSticky} ref={pin}>
+          <FloatingGlyphs />
           <div className={`${styles.shell} ${styles.heroGrid}`}>
             <div className={styles.heroText}>
-              <p className={styles.eyebrow}>Arnau Frigola · Desarrollo de software</p>
               <h1 id="titular">Tu idea, <em>en software.</em></h1>
-              <p className={styles.intro}>Diseño y desarrollo aplicaciones a medida para lanzar tu producto o simplificar el trabajo de tu equipo.</p>
+              <p className={styles.intro}>Diseño y desarrollo aplicaciones a medida para tu negocio.</p>
               <div className={styles.actions} ref={actions}>
                 <a className={styles.primary} href="#contacto">Cuéntame tu proyecto <ArrowRight size={18} aria-hidden="true" /></a>
                 <a className={styles.secondary} href="#proyectos">Ver mis proyectos <ArrowDown size={18} aria-hidden="true" /></a>
@@ -152,11 +184,12 @@ export function PortfolioIntro() {
             <p className={styles.sceneCaption} aria-hidden="true">Soy Arnau.<br /><em>Así trabajo.</em></p>
 
             <figure className={styles.portrait}>
+              <figcaption className={styles.portraitNote} aria-hidden="true">Arnau Frigola <span>↴</span></figcaption>
               <Image className={styles.portraitOriginal} src={portraitPath} alt="Retrato de Arnau Frigola con gafas azules y un saludo"
-                width={portraitSize} height={portraitSize} sizes="(max-width: 760px) 90vw, 600px" preload />
+                width={portraitSize} height={portraitSize} sizes="(max-width: 760px) 90vw, 560px" preload />
               <div className={styles.portraitLayers} aria-hidden="true">
                 <Image className={styles.bareHead} src="/portfolio/arnau-sin-accesorios.webp" alt="" fill
-                  loading="eager" sizes="(max-width: 760px) 90vw, 600px" />
+                  loading="eager" sizes="(max-width: 760px) 90vw, 560px" />
                 <div className={styles.hat} />
                 <div className={styles.glasses}><i /><i /></div>
                 <div className={styles.greeting} />
