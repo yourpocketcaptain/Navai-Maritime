@@ -8,8 +8,8 @@ import styles from "./portfolio.module.css";
 import { PortfolioHeader, PortfolioIntro } from "./PortfolioInteractions";
 import { WorkProcess } from "./WorkProcess";
 
-const title = "NavAI Tech | Software a medida de Arnau Frigola";
-const description = "Diseño y desarrollo aplicaciones web, herramientas internas y automatizaciones. Descubre mis proyectos o cuéntame qué necesita tu negocio.";
+const title = "Desarrollo web y software a medida | NavAI Tech";
+const description = "Desarrollo páginas web, aplicaciones y software a medida para empresas. Conoce mis proyectos y solicita un presupuesto a Arnau Frigola.";
 const email = "hello@navaitech.com";
 
 export const metadata: Metadata = {
