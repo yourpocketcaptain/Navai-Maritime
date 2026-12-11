@@ -31,6 +31,14 @@ export const metadata: Metadata = {
 
 const projects = [
   {
+    key: "tesk",
+    category: "Operaciones hoteleras",
+    title: "Tesk",
+    description: "Coordina las incidencias, los procedimientos y el trabajo diario de los equipos de un hotel desde un solo lugar.",
+    href: "https://teskmanager.com/",
+    action: "Conocer Tesk",
+  },
+  {
     key: "schedule",
     category: "Gestión de escuelas",
     title: "Schedule AI",
@@ -64,15 +72,19 @@ const services = [
 
 function ProjectVisual({ kind }: { kind: string }) {
   const isCalendar = kind === "schedule";
+  const isTesk = kind === "tesk";
 
   return (
-    <div className={styles.visual} data-project={kind} aria-hidden="true">
+    <div className={styles.visual} data-project={kind} aria-hidden={isTesk ? undefined : true}>
       <div className={styles.sample}>
         <div className={styles.sampleHeading}>
           <i /><i /><i />
-          <span>{kind === "navai" ? "Planificación meteorológica" : isCalendar ? "Agenda de clases" : "Seguimiento comercial"}</span>
+          <span>{isTesk ? "Planning de habitaciones" : kind === "navai" ? "Planificación meteorológica" : isCalendar ? "Agenda de clases" : "Seguimiento comercial"}</span>
         </div>
-        {kind === "navai" ? (
+        {isTesk ? (
+          <Image className={styles.productScreenshot} src="/portfolio/tesk-planning.webp" width={1000} height={563}
+            sizes="(max-width: 760px) 90vw, 560px" alt="Vista de Planning de Tesk con habitaciones agrupadas por zona" />
+        ) : kind === "navai" ? (
           <div className={styles.map}>
             <Image src="/weather_routing_preview.png" fill sizes="(max-width: 760px) 90vw, 650px" alt="" />
           </div>

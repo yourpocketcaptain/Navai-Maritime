@@ -61,6 +61,7 @@
   padding: clamp(24px, 6vw, 76px);
   background: var(--tile) radial-gradient(circle, var(--mark) 1px, transparent 1.3px) 0 0 / 15px 15px;
 }
+.visual[data-project="tesk"] { --tile: #e7eddf; --mark: #a9bd99; }
 .visual[data-project="sales"] { --tile: #e7e1fb; --mark: #bfb0ec; }
 .visual[data-project="navai"] { --tile: #dceef2; --mark: #98c5d2; }
 .sample {
@@ -90,6 +91,7 @@
 .pipeline i { display: block; height: 25px; margin-top: 5px; border: 1px solid #ddd6ef; border-radius: 4px; background: linear-gradient(#bbb0db, #bbb0db) 5px 6px / 55% 3px no-repeat, #fff; }
 .map { position: relative; min-height: 120px; aspect-ratio: 2.5; background: #0a2741; }
 .map img { object-fit: cover; }
+.productScreenshot { display: block; width: 100%; height: auto; }
 
 .services { border-top: 1px solid var(--line); }
 .serviceGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-top: 33px; }

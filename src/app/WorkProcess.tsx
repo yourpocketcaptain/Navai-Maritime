@@ -5,32 +5,31 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./work-process.module.css";
 
 const phases = [
-  { title: "Listen", icon: Ear, detail: "Escucho a quienes usan la agenda y a quienes tienen que mantenerla al día." },
-  { title: "Think", icon: Brain, detail: "Ordeno las peticiones y elijo el problema que podemos resolver primero." },
-  { title: "Design & Code", icon: Layers3, detail: "Pruebo el mensaje, diseño la agenda y convierto esa propuesta en código." },
-  { title: "Ship", icon: Rocket, detail: "Publico la primera versión para un grupo pequeño y compruebo que funcione en una jornada real." },
-  { title: "Keep & Measure", icon: BarChart3, detail: "Mido si la agenda ahorra trabajo y elijo qué conservar o ajustar." },
+  { title: "Listen", icon: Ear, detail: "Empiezo preguntando qué quiere vender el cliente o qué trabajo necesita simplificar." },
+  { title: "Think", icon: Brain, detail: "Convierto lo que me cuentan en una propuesta con alcance, precio y una primera entrega." },
+  { title: "Design & Code", icon: Layers3, detail: "Diseño la página que explica la oferta y programo el flujo principal del producto." },
+  { title: "Ship", icon: Rocket, detail: "Publico la web o abro una demo para que el cliente pueda probar el producto antes de decidir." },
+  { title: "Keep & Measure", icon: BarChart3, detail: "Sigo las consultas, las ventas y el uso del producto para decidir qué mejorar." },
 ];
 
 const requests = [
-  ["Dirección", "Quiero saber qué clases se han llenado.", 7, 15, -4],
-  ["Recepción", "Tengo las reservas entre WhatsApp y una hoja.", 37, 5, 3],
-  ["Instructor", "Si cambia una clase, necesito enterarme.", 68, 15, -3],
-  ["Alumna", "¿Puedo elegir hora sin escribir a la escuela?", 14, 43, 3],
-  ["Administración", "¿Me queda algún pago por cobrar?", 46, 37, -4],
-  ["Recepción", "Una misma tabla aparece en dos reservas.", 68, 58, 4],
-  ["Instructor", "Ayer cambiamos de instructor dos veces.", 10, 74, -3],
-  ["Dirección", "Primero resolvamos los cambios de última hora.", 39, 68, 2],
+  ["Negocio local", "Quiero una web que me traiga solicitudes de presupuesto.", 7, 15, -4],
+  ["Operaciones", "Tenemos incidencias en WhatsApp y tareas en Excel.", 37, 5, 3],
+  ["Equipo", "Cada turno necesita ver qué queda pendiente.", 68, 15, -3],
+  ["Cliente", "¿Puedo entender el servicio y pedir precio desde el móvil?", 14, 43, 3],
+  ["Gerencia", "Quiero probar el software con mi equipo antes de comprarlo.", 46, 37, -4],
+  ["Ventas", "Nos piden una demo antes de decidir.", 68, 58, 4],
+  ["Operaciones", "Perdemos tiempo buscando quién lleva cada tarea.", 10, 74, -3],
+  ["Dirección", "¿Qué podemos lanzar primero y cuánto va a costar?", 39, 68, 2],
 ] as const;
 
-const designViews = ["Titular", "Agenda", "Código"];
+const designViews = ["Titular", "Producto", "Código"];
 const exampleCode = [
-  "const huecos = agenda.filter((clase) =>",
-  "  clase.instructorDisponible &&",
-  "  clase.plazasLibres > 0",
-  ");",
-  "",
-  "return mostrarDisponibilidad(huecos);",
+  "export function BotonPresupuesto() {",
+  "  return (",
+  '    <a href="#presupuesto">Pedir presupuesto</a>',
+  "  );",
+  "}",
 ].join("\n");
 
 function ListenScene() {
@@ -52,14 +51,14 @@ function ThinkScene() {
   return (
     <div className={styles.scene}>
       <div>
-        <p className={styles.kicker}>Primera prioridad</p>
-        <h3>Una agenda que todos puedan consultar.</h3>
-        <p>Si la disponibilidad se actualiza en un solo sitio, recepción y el equipo pueden confirmar una clase sin cruzar mensajes.</p>
+        <p className={styles.kicker}>Propuesta de trabajo</p>
+        <h3>Qué construyo y qué te entrego.</h3>
+        <p>Si el objetivo es captar clientes, preparo una web con una oferta clara y un contacto fácil. Si el problema es interno, defino qué debe resolver la primera versión del software.</p>
       </div>
       <ol className={styles.checklist}>
-        <li><span>Ahora</span> Unificar clases y disponibilidad</li>
-        <li><span>Después</span> Avisos al cambiar una reserva</li>
-        <li><span>Más adelante</span> Informes de ocupación y cobros</li>
+        <li><span>Ahora</span> Acordar alcance y presupuesto</li>
+        <li><span>Después</span> Preparar una primera versión</li>
+        <li><span>Más adelante</span> Añadir mejoras según el uso</li>
       </ol>
     </div>
   );
@@ -76,17 +75,17 @@ function DesignScene({ view, setView }: { view: number; setView: (index: number)
       <div className={styles.designArt} key={view}>
         {view === 0 && (
           <div className={styles.mockHeadline}>
-            <p>Agenda de la escuela</p>
-            <h3>Una clase confirmada en menos pasos.</h3>
-            <span>Ver horarios <ChevronRight size={14} aria-hidden="true" /></span>
+            <p>Ejemplo de página comercial</p>
+            <h3>Tu servicio, claro desde el primer clic.</h3>
+            <span>Pedir presupuesto <ChevronRight size={14} aria-hidden="true" /></span>
           </div>
         )}
         {view === 1 && (
           <div className={styles.mockAgenda}>
-            <h3>Agenda de clases</h3>
+            <h3>Panel de operaciones</h3>
             <div className={styles.slots}>
-              {["09:00", "10:30", "12:00", "16:00"].map((time, index) => (
-                <div key={time}><span>{time}</span><b>{["Kitesurf", "Disponible", "Surf", "Wingfoil"][index]}</b></div>
+              {["Incidencias", "Tareas", "Equipo", "Seguimiento"].map((area, index) => (
+                <div key={area}><span>{area}</span><b>{["Por resolver", "Asignadas", "Responsables", "Estado"][index]}</b></div>
               ))}
             </div>
           </div>
@@ -101,12 +100,12 @@ function ShipScene() {
   return (
     <div className={styles.scene}>
       <div>
-        <p className={styles.kicker}>Primera publicación</p>
-        <h3>La agenda, en manos del equipo.</h3>
-        <p>Una escuela prueba el flujo completo, desde consultar las plazas hasta cambiar una clase confirmada.</p>
+        <p className={styles.kicker}>Lanzamiento y venta</p>
+        <h3>De la primera demo al lanzamiento.</h3>
+        <p>Enseño una demo con un caso cercano al cliente. Si encaja, acordamos el presupuesto o el piloto y publico la primera versión.</p>
       </div>
       <ul className={styles.checklist}>
-        {["Reservas desde móvil", "Disponibilidad del instructor", "Cambios en una clase", "Vista de recepción"].map((item) => (
+        {["Demo del flujo principal", "Propuesta con precio y alcance", "Pruebas en móvil y escritorio", "Publicación y entrega"].map((item) => (
           <li key={item}><Check size={18} aria-hidden="true" />{item}</li>
         ))}
       </ul>
@@ -118,13 +117,13 @@ function MeasureScene() {
   return (
     <div className={styles.scene}>
       <div>
-        <p className={styles.kicker}>Ejemplo de medición</p>
-        <h3>¿Cuánto trabajo nos ahorra?</h3>
-        <p>Si confirmar clases requiere menos mensajes y el equipo sigue usando la agenda, mantenemos el flujo y afinamos los avisos.</p>
+        <p className={styles.kicker}>Después de publicar</p>
+        <h3>¿Está generando negocio?</h3>
+        <p>En una web reviso qué visitas acaban en una solicitud y cuáles se convierten en ventas. En software miro qué demos pasan a piloto y qué funciones vuelve a usar el equipo.</p>
       </div>
       <dl className={styles.metrics}>
-        <div><dt>Mensajes por reserva</dt><dd>6 <span>→</span> 3</dd></div>
-        <div><dt>Tiempo de confirmación</dt><dd>14 <span>→</span> 7 min</dd></div>
+        <div><dt>Web a medida</dt><dd>Visitas <span>→</span> solicitudes</dd></div>
+        <div><dt>Producto de software</dt><dd>Demos <span>→</span> pilotos</dd></div>
       </dl>
     </div>
   );
@@ -213,7 +212,7 @@ export function WorkProcess() {
           ))}
         </div>
         <div className={styles.window}>
-          <div className={styles.toolbar}><i /><i /><i /><span>Agenda de una escuela · Ejemplo</span></div>
+          <div className={styles.toolbar}><i /><i /><i /><span>De la primera conversación a la venta · Ejemplos</span></div>
           <div className={styles.panel} key={phase}>
             {phase === 0 && <ListenScene />}
             {phase === 1 && <ThinkScene />}
