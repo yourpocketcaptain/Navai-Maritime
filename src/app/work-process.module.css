@@ -6,7 +6,7 @@
   background: #edf0ff;
   border-top: 1px solid #dfe4fc;
 }
-.process[data-pinned="true"] { min-height: calc(405svh - var(--header-height)); }
+.process[data-pinned="true"] { min-height: calc(330svh - var(--header-height)); }
 .pin {
   width: min(1120px, calc(100% - 58px));
   margin-inline: auto;

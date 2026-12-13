@@ -31,5 +31,13 @@ export async function onRequest(context) {
     });
   }
 
+  if (pathname === "/opengraph-image") {
+    const response = await context.next();
+    if (!response.ok) return response;
+    const image = new Response(response.body, response);
+    image.headers.set("Content-Type", "image/png");
+    return image;
+  }
+
   return context.next();
 }

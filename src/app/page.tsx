@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { services, email, base, provider, budgetLink } from "./services";
 import Image from "next/image";
 import {
   ArrowUpRight, CalendarDays, Mail,
@@ -10,12 +11,11 @@ import { WorkProcess } from "./WorkProcess";
 
 const title = "Desarrollo web y software a medida | NavAI Tech";
 const description = "Desarrollo páginas web, aplicaciones y software a medida para empresas. Conoce mis proyectos y solicita un presupuesto a Arnau Frigola.";
-const email = "hello@navaitech.com";
+
 
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ["software a medida", "desarrollo web", "automatización", "Arnau Frigola"],
   authors: [{ name: "Arnau Frigola" }],
   alternates: { canonical: "/" },
   openGraph: {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     locale: "es_ES",
     type: "website",
   },
-  twitter: { card: "summary", title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 const projects = [
@@ -64,11 +64,18 @@ const projects = [
   },
 ];
 
-const services = [
-  { icon: PanelsTopLeft, title: "Aplicaciones web", description: "Crea un producto digital o dale a tus clientes un lugar donde reservar, consultar o gestionar sus servicios." },
-  { icon: CalendarDays, title: "Herramientas de gestión", description: "Reúne tus reservas, clientes y tareas en un sistema adaptado a la forma de trabajar de tu equipo." },
-  { icon: Workflow, title: "Automatizaciones", description: "Conecta las herramientas que ya usas y reduce el tiempo que dedicas a copiar datos o repetir tareas." },
+const icons = [PanelsTopLeft, CalendarDays, Workflow];
+const questions = [
+  ["¿Cuánto cuesta desarrollar una web o una aplicación?", "El precio depende de las pantallas, los perfiles de usuario y las conexiones con otros sistemas. Una web que recibe consultas requiere menos trabajo que una plataforma con reservas y cobros. Te preparo una propuesta con el alcance, el precio y lo que podemos dejar para una segunda fase."],
+  ["¿Cuánto tardaré en ver una primera versión?", "Antes de empezar acordamos una fecha para probar la parte más importante. Si se trata de una agenda, por ejemplo, primero comprobamos que puedas crear, cambiar y cancelar una reserva."],
+  ["¿Puedes trabajar con las herramientas que ya utilizamos?", "Sí. Revisamos cómo accedes a los datos y qué conexiones admite cada herramienta. Si ya tienes un CRM, podemos empezar por enviarle las consultas de la web sin cambiar el resto del proceso."],
+  ["¿Qué necesitas para preparar un presupuesto?", "Cuéntame qué vendes, quién usará la web o la aplicación y qué tarea te gustaría resolver primero. Si tienes una fecha límite o una web actual, inclúyelas en el correo."],
 ];
+const graph = { "@context": "https://schema.org", "@graph": [
+  provider,
+  { "@type": "WebSite", name: provider.name, url: base + "/", inLanguage: "es", publisher: { "@id": provider["@id"] } },
+  ...services.map(s => ({ "@type": "Service", name: s.title, url: base + "/" + s.slug + "/", provider: { "@id": provider["@id"] } })),
+] };
 
 function ProjectVisual({ kind }: { kind: string }) {
   const isCalendar = kind === "schedule";
@@ -100,8 +107,8 @@ function ProjectVisual({ kind }: { kind: string }) {
           </div>
         ) : (
           <div className={styles.pipeline}>
-            {["Consultas", "Propuestas", "Reservas"].map((step) => (
-              <div key={step}><span>{step}</span><i /><i /></div>
+            {["Consultas", "Propuestas", "Reservas"].map((step, index) => (
+              <div key={step}><span>{step}</span><i>{["Tabla de surf", "Pack de vela", "Kayak doble"][index]}</i><i>{["Neopreno", "Paddle surf", "Aletas"][index]}</i></div>
             ))}
           </div>
         )}
@@ -114,17 +121,34 @@ export default function Home() {
   return (
     <div className={styles.site} id="inicio" lang="es">
       <a className={styles.skip} href="#contenido">Saltar al contenido</a>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />
       <PortfolioHeader />
 
       <main id="contenido">
         <PortfolioIntro />
-        <WorkProcess />
+        <section className={styles.shell + " " + styles.section} id="servicios" aria-labelledby="servicios-titulo">
+          <p className={styles.eyebrow}>Servicios</p>
+          <h2 id="servicios-titulo">Qué puedo crear para ti</h2>
+          <div className={styles.serviceGrid}>
+            {services.map(({ slug, name, summary }, index) => {
+              const Icon = icons[index];
+              return <a key={slug} href={"/" + slug + "/"}>
+                <Icon size={28} aria-hidden="true" />
+                <h3>{name}</h3>
+                <p>{summary}</p>
+                <span>Ver servicio <ArrowUpRight size={18} aria-hidden="true" /></span>
+              </a>;
+            })}
+          </div>
+        </section>
+
 
         <section className={`${styles.shell} ${styles.section}`} id="proyectos" aria-labelledby="proyectos-titulo">
+          <p className={styles.eyebrow}>Portfolio de software</p>
           <h2 id="proyectos-titulo">Mis proyectos</h2>
           <div className={styles.projects}>
             {projects.map((project) => (
-              <article className={styles.card} id={"proyecto-" + project.key} key={project.key}>
+              <article className={styles.card} data-nosnippet={project.key === "navai" ? "" : undefined} id={"proyecto-" + project.key} key={project.key}>
                 <ProjectVisual kind={project.key} />
                 <div className={styles.cardCopy}>
                   <p className={styles.eyebrow}>{project.category}</p>
@@ -137,25 +161,21 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={`${styles.shell} ${styles.section} ${styles.services}`} id="servicios" aria-labelledby="servicios-titulo">
-          <h2 id="servicios-titulo">Qué puedo crear para ti</h2>
-          <div className={styles.serviceGrid}>
-            {services.map(({ icon: Icon, title, description }) => (
-              <div key={title}>
-                <Icon size={24} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </div>
-            ))}
-          </div>
+        <WorkProcess />
+
+        <section className={styles.shell + " " + styles.section + " " + styles.faq} id="preguntas">
+          <h2>Antes de empezar</h2>
+          <div>{questions.map(([question, answer]) => <details key={question}>
+            <summary>{question}</summary><p>{answer}</p>
+          </details>)}</div>
         </section>
 
         <section className={styles.contact} id="contacto" aria-labelledby="contacto-titulo">
           <div className={styles.shell}>
             <h2 id="contacto-titulo">Hablemos de tu proyecto.</h2>
-            <p>Cuéntame qué quieres construir o qué tarea quieres simplificar. Podemos hablar de una solución a medida o de cómo adaptar uno de mis productos a tu negocio.</p>
-            <a className={styles.primary} href={`mailto:${email}?subject=Solicitud%20de%20presupuesto%20%E2%80%94%20NavAI%20Tech`}>
-              Solicitar presupuesto <Mail size={18} aria-hidden="true" />
+            <p>¿Qué haces hoy a mano que te gustaría simplificar? Escríbeme con un ejemplo y te propondré por dónde empezar.</p>
+            <a className={styles.primary} href={budgetLink("un proyecto", "¿Qué te gustaría crear o mejorar?")}>
+              Pedir presupuesto por correo <Mail size={18} aria-hidden="true" />
             </a>
             <a className={styles.email} href={`mailto:${email}`}>{email}</a>
           </div>
@@ -164,6 +184,7 @@ export default function Home() {
 
       <footer className={`${styles.shell} ${styles.footer}`}>
         <span>NavAI Tech · Arnau Frigola</span>
+        <a href="#preguntas">Preguntas frecuentes</a>
         <a href="#inicio">Volver arriba ↑</a>
       </footer>
     </div>

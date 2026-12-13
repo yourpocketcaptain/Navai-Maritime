@@ -28,7 +28,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
         <Script
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           src="https://www.googletagmanager.com/gtag/js?id=G-MJQ47SVWET"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -37,6 +37,15 @@ export default function RootLayout({
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-MJQ47SVWET');
+            document.addEventListener('click', function(event) {
+              const link = event.target.closest('a');
+              if (!link) return;
+              if (link.protocol === 'mailto:') {
+                gtag('event', 'contact_email_click', { page_path: location.pathname });
+              } else if (link.hash === '#contacto') {
+                gtag('event', 'contact_section_click', { page_path: location.pathname });
+              }
+            });
           `}
         </Script>
       </body>

@@ -28,9 +28,9 @@ export function PortfolioHeader() {
           {menuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
         <nav id="portfolio-nav" aria-label="Navegación principal" onClick={() => setMenuOpen(false)}>
-          <a href="#proceso">Proceso</a>
-          <a href="#proyectos">Proyectos</a>
           <a href="#servicios">Servicios</a>
+          <a href="#proyectos">Proyectos</a>
+          <a href="#proceso">Proceso</a>
           <a className={styles.navContact} href="#contacto">Contacto <ArrowUpRight size={16} aria-hidden="true" /></a>
         </nav>
       </div>
@@ -62,7 +62,7 @@ function FloatingGlyphs() {
       {glyphs.map(([label, x, y, size, angle, phase], index) => (
         <span key={label} style={{
           "--x": `${x}cqw`, "--y": `${y}cqh`, "--size": `${size}px`, "--angle": `${angle}deg`,
-          "--delay": `${phase * .16 + (index % 3) * .06}s`, "--duration": `${9.5 + phase * .35}s`,
+          "--delay": `${-phase * .75 - (index % 3) * .26}s`, "--duration": `${9.5 + phase * .35}s`,
           "--blur": `${size >= 16 ? 1.65 : .45}px`,
         } as CSSProperties}>{label}</span>
       ))}
@@ -131,17 +131,21 @@ export function PortfolioIntro() {
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let progress = 0;
+    let last = -1;
     let frame = 0;
 
     function update() {
       frame = 0;
       if (!section || !sticky || !links || motionPreference.matches) return;
       const bounds = section.getBoundingClientRect();
+      if (bounds.bottom <= 0 && last === 1) return;
       const distance = Math.max(1, bounds.height - sticky.offsetHeight);
       const top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
       const target = segment(top - bounds.top, 0, distance);
       progress += (target - progress) * .2;
       if (Math.abs(target - progress) < .0005) progress = target;
+      if (progress === last) return;
+      last = progress;
       renderPortrait(section, progress);
       links.inert = progress >= .16;
       if (progress !== target) frame = requestAnimationFrame(update);
@@ -154,6 +158,7 @@ export function PortfolioIntro() {
     function setMotionPreference() {
       if (!section || !links) return;
       section.dataset.animated = String(!motionPreference.matches);
+      last = -1;
       links.inert = false;
       if (!motionPreference.matches) schedule();
     }
@@ -191,14 +196,14 @@ export function PortfolioIntro() {
           <FloatingGlyphs />
           <div className={`${styles.shell} ${styles.heroGrid}`}>
             <div className={styles.heroText}>
-              <h1 id="titular">Tu idea, <em>en software.</em></h1>
-              <p className={styles.intro}>Diseño y desarrollo aplicaciones a medida para tu negocio.</p>
+              <h1 id="titular">Desarrollo web <em>y software a medida.</em></h1>
+              <p className={styles.intro}>Creo webs para captar clientes y aplicaciones para organizar tu negocio.</p>
               <div className={styles.actions} ref={actions}>
-                <a className={styles.primary} href="#contacto">Cuéntame tu proyecto <ArrowRight size={18} aria-hidden="true" /></a>
-                <a className={styles.secondary} href="#proyectos">Ver mis proyectos <ArrowDown size={18} aria-hidden="true" /></a>
+                <a className={styles.primary} href="#contacto">Pedir presupuesto <ArrowRight size={18} aria-hidden="true" /></a>
+                <a className={styles.secondary} href="#proyectos">Ver proyectos <ArrowDown size={18} aria-hidden="true" /></a>
               </div>
             </div>
-            <p className={styles.sceneCaption} aria-hidden="true">Soy Arnau.<br /><em>Así trabajo.</em></p>
+            <p className={styles.sceneCaption} aria-hidden="true">De tu idea<br /><em>a la primera versión.</em></p>
 
             <figure className={styles.portrait} ref={portrait}>
               <figcaption className={styles.portraitNote} aria-hidden="true">Arnau Frigola <span>↴</span></figcaption>
@@ -220,7 +225,7 @@ export function PortfolioIntro() {
         <div className={styles.shell}>
           <div className={styles.aboutInner}>
             <h2 id="sobre-mi">Soy Arnau.</h2>
-            <p>Me gusta convertir problemas concretos en herramientas que la gente pueda usar. Empiezo por entender cómo trabajas y construyo a partir de ahí, desde el primer prototipo hasta la aplicación.</p>
+            <p>Trabajo contigo desde el primer boceto hasta la publicación. Si hoy gestionas reservas por WhatsApp y cobros en Excel, empezamos por ahí. Te enseño una primera versión y la probamos con tu equipo.</p>
           </div>
         </div>
       </section>

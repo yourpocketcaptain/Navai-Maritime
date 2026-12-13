@@ -16,12 +16,7 @@ export async function notifyGoogleIndexing(url: string, type: 'URL_UPDATED' | 'U
     }
 
     try {
-        const auth = new google.auth.JWT(
-            clientEmail,
-            undefined,
-            privateKey,
-            SCOPES
-        );
+        const auth = new google.auth.JWT({ email: clientEmail, key: privateKey, scopes: SCOPES });
 
         const indexing = google.indexing({ version: 'v3', auth });
 
@@ -34,8 +29,9 @@ export async function notifyGoogleIndexing(url: string, type: 'URL_UPDATED' | 'U
 
         console.log(`Google Indexing API: Success for ${url} (${type})`);
         return { success: true, data: response.data };
-    } catch (error: any) {
-        console.error(`Google Indexing API: Error indexing ${url}:`, error.message);
-        return { success: false, error: error.message };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`Google Indexing API: Error indexing ${url}:`, message);
+        return { success: false, error: message };
     }
 }
