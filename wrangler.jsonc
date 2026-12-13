@@ -1,0 +1,38 @@
+{
+  "name": "navaitech-portfolio",
+  "main": "deploy/worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "account_id": "c5007e007607605759ef834f0aa74da8",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/api/*",
+      "/opengraph-image",
+      "/blog*",
+      "/client*",
+      "/admin*",
+      "/login*",
+      "/es*",
+      "/images*",
+      "/data*",
+      "/app-screenshot.png",
+      "/nav_weather_preview.png",
+      "/weather_preview.png"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "navaitech.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.navaitech.com",
+      "custom_domain": true
+    }
+  ]
+}

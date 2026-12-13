@@ -1,0 +1,4 @@
+https://navaitech-portfolio.yourpocketcaptain.workers.dev/*
+  X-Robots-Tag: noindex
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,11 @@
+/api
+/api/**
+/demo
+/demo/**
+/images
+/images/**
+/data
+/data/**
+/app-screenshot.png
+/nav_weather_preview.png
+/weather_preview.png

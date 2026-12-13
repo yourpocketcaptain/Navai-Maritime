@@ -42,3 +42,5 @@ next-env.d.ts
 
 # wrangler vars
 .dev.vars
+
+/.wrangler/

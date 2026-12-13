@@ -1,0 +1,23 @@
+name: Verificar NavAI Tech
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: node deploy/verify.mjs
+      - run: npx --no-install wrangler deploy --dry-run --outdir .wrangler/check
